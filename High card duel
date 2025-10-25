@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>High Card Duel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game">
+    <h1>High Card Duel</h1>
+    <div class="status">
+      <p>Tom: <span id="tomCoins">10</span> coins</p>
+      <p>Copilot: <span id="copilotCoins">10</span> coins</p>
+      <p>Pot: <span id="pot">0</span> coins</p>
+    </div>
+    <div class="actions">
+      <button onclick="bet()">Bet</button>
+      <button onclick="call()">Call</button>
+      <button onclick="fold()">Fold</button>
+    </div>
+    <div class="result" id="result"></div>
+    <button onclick="deal()">Deal New Cards</button>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  background: #222;
+  color: #fff;
+  text-align: center;
+  padding: 2rem;
+}
+
+.game {
+  max-width: 500px;
+  margin: auto;
+  background: #333;
+  padding: 2rem;
+  border-radius: 10px;
+}
+
+button {
+  margin: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  background: #00aaff;
+  border: none;
+  border-radius: 5px;
+  color: white;
+}
+
+button:hover {
+  background: #0088cc;
+}
+let tomCoins = 10;
+let copilotCoins = 10;
+let pot = 0;
+let tomCard = 0;
+let copilotCard = 0;
+
+function deal() {
+  tomCard = Math.floor(Math.random() * 10) + 1;
+  copilotCard = Math.floor(Math.random() * 10) + 1;
+  pot = 0;
+  updateDisplay();
+  document.getElementById("result").textContent = "Cards dealt! Place your bet.";
+}
+
+function bet() {
+  if (tomCoins > 0 && copilotCoins > 0) {
+    tomCoins--;
+    copilotCoins--;
+    pot += 2;
+    updateDisplay();
+    document.getElementById("result").textContent = "Bet placed. Call or raise?";
+  } else {
+    document.getElementById("result").textContent = "Not enough coins to bet!";
+  }
+}
+
+function call() {
+  if (tomCard > copilotCard) {
+    tomCoins += pot;
+    document.getElementById("result").textContent = `You win! Your card: ${tomCard}, Mine: ${copilotCard}`;
+  } else if (copilotCard > tomCard) {
+    copilotCoins += pot;
+    document.getElementById("result").textContent = `I win! My card: ${copilotCard}, Yours: ${tomCard}`;
+  } else {
+    tomCoins += pot / 2;
+    copilotCoins += pot / 2;
+    document.getElementById("result").textContent = `It's a tie! Both cards: ${tomCard}`;
+  }
+  pot = 0;
+  updateDisplay();
+}
+
+function fold() {
+  copilotCoins += pot;
+  pot = 0;
+  updateDisplay();
+  document.getElementById("result").textContent = "You folded. I take the pot!";
+}
+
+function updateDisplay() {
+  document.getElementById("tomCoins").textContent = tomCoins;
+  document.getElementById("copilotCoins").textContent = copilotCoins;
+  document.getElementById("pot").textContent = pot;
+}
